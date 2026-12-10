@@ -35,4 +35,25 @@ public class ServiceStation
         Address = address;
         Phone = phone;
     }
+
+    /// <summary>
+    /// Возвращает заказ-наряды, оформленные на этой СТО.
+    /// </summary>
+    public IEnumerable<RepairOrder> GetOrders(IEnumerable<RepairOrder> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        return orders
+            .Where(order => order.ServiceStationId == Id)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Возвращает переданный список сотрудников.
+    /// </summary>
+    public IEnumerable<Employee> GetEmployees(IEnumerable<Employee> employees)
+    {
+        ArgumentNullException.ThrowIfNull(employees);
+        return employees.ToList();
+    }
 }

@@ -31,7 +31,7 @@ public class Part
     /// </summary>
     public string GetInformation()
     {
-        return $"{Name}, артикул: {Article}, цена: {Price}";
+        return $"Запчасть: {Name}, артикул: {Article}, цена: {Price}";
     }
 
     /// <summary>
@@ -39,6 +39,13 @@ public class Part
     /// </summary>
     public void UpdatePrice(decimal price)
     {
+        if (price < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(price),
+                "Цена запчасти не может быть отрицательной.");
+        }
+
         Price = price;
     }
 

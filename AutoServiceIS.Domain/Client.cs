@@ -34,4 +34,26 @@ public class Client
         Phone = phone;
         Email = email;
     }
+
+    /// <summary>
+    /// Добавляет автомобиль клиенту.
+    /// </summary>
+    public void AddCar(Car car)
+    {
+        ArgumentNullException.ThrowIfNull(car);
+        car.ClientId = Id;
+    }
+
+    /// <summary>
+    /// Возвращает историю обслуживания клиента.
+    /// </summary>
+    public IEnumerable<RepairOrder> GetServiceHistory(
+        IEnumerable<RepairOrder> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        return orders
+            .Where(order => order.ClientId == Id)
+            .ToList();
+    }
 }

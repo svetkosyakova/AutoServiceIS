@@ -27,12 +27,12 @@ public class UsedPart
     public int Quantity { get; set; }
 
     /// <summary>
-    /// Цена запчасти на момент использования.
+    /// Цена одной единицы запчасти на момент использования.
     /// </summary>
     public decimal PriceAtUsage { get; set; }
 
     /// <summary>
-    /// Рассчитывает общую стоимость использованных запчастей.
+    /// Рассчитывает стоимость использованных запчастей.
     /// </summary>
     public decimal CalculateCost()
     {
@@ -44,6 +44,13 @@ public class UsedPart
     /// </summary>
     public void UpdateQuantity(int quantity)
     {
+        if (quantity <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(quantity),
+                "Количество запчастей должно быть больше нуля.");
+        }
+
         Quantity = quantity;
     }
 }

@@ -23,4 +23,25 @@ public class Brand
     {
         Name = name;
     }
+
+    /// <summary>
+    /// Добавляет модель к этой марке.
+    /// </summary>
+    public void AddModel(Model model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        model.BrandId = Id;
+    }
+
+    /// <summary>
+    /// Возвращает модели, относящиеся к этой марке.
+    /// </summary>
+    public IEnumerable<Model> GetModels(IEnumerable<Model> models)
+    {
+        ArgumentNullException.ThrowIfNull(models);
+
+        return models
+            .Where(model => model.BrandId == Id)
+            .ToList();
+    }
 }

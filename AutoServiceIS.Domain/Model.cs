@@ -2,7 +2,7 @@
 namespace AutoServiceIS.Domain;
 
 /// <summary>
-/// Представляет модель автомобиля определённой марки.
+/// Представляет модель автомобиля.
 /// </summary>
 public class Model
 {
@@ -26,14 +26,21 @@ public class Model
     /// </summary>
     public string GetInformation()
     {
-        return Name;
+        return $"Модель автомобиля: {Name}";
     }
 
     /// <summary>
-    /// Изменяет название модели.
+    /// Изменяет название модели автомобиля.
     /// </summary>
     public void UpdateData(string name)
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException(
+                "Название модели не может быть пустым.",
+                nameof(name));
+        }
+
         Name = name;
     }
 }

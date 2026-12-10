@@ -27,10 +27,17 @@ public class Employee
     public string Position { get; set; } = string.Empty;
 
     /// <summary>
-    /// Изменяет контактные данные сотрудника.
+    /// Изменяет контактный телефон сотрудника.
     /// </summary>
     public void UpdateContacts(string phone)
     {
+        if (string.IsNullOrWhiteSpace(phone))
+        {
+            throw new ArgumentException(
+                "Номер телефона не может быть пустым.",
+                nameof(phone));
+        }
+
         Phone = phone;
     }
 
@@ -39,6 +46,6 @@ public class Employee
     /// </summary>
     public string GetInformation()
     {
-        return $"{FullName}, {Position}, {Phone}";
+        return $"Сотрудник: {FullName}, должность: {Position}, телефон: {Phone}";
     }
 }

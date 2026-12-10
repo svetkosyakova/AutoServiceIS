@@ -2,7 +2,7 @@
 namespace AutoServiceIS.Domain;
 
 /// <summary>
-/// Представляет работу, выполненную в рамках заказ-наряда.
+/// Представляет выполненную работу в рамках заказ-наряда.
 /// </summary>
 public class PerformedWork
 {
@@ -17,7 +17,7 @@ public class PerformedWork
     public Guid RepairOrderId { get; set; }
 
     /// <summary>
-    /// Идентификатор вида работы.
+    /// Идентификатор работы из справочника.
     /// </summary>
     public Guid WorkId { get; set; }
 
@@ -32,15 +32,22 @@ public class PerformedWork
     public string Result { get; set; } = string.Empty;
 
     /// <summary>
-    /// Дата выполнения работы.
+    /// Дата завершения работы.
     /// </summary>
     public DateTime CompletionDate { get; set; }
 
     /// <summary>
-    /// Фиксирует результат выполнения работы.
+    /// Записывает результат выполнения работы.
     /// </summary>
     public void RecordResult(string result)
     {
+        if (string.IsNullOrWhiteSpace(result))
+        {
+            throw new ArgumentException(
+                "Результат работы не может быть пустым.",
+                nameof(result));
+        }
+
         Result = result;
     }
 
@@ -57,6 +64,6 @@ public class PerformedWork
     /// </summary>
     public void UpdateResult(string result)
     {
-        Result = result;
+        RecordResult(result);
     }
 }

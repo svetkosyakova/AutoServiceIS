@@ -2,7 +2,7 @@
 namespace AutoServiceIS.Domain;
 
 /// <summary>
-/// Представляет услугу или работу, выполняемую автосервисом.
+/// Представляет работу, выполняемую в автосервисе.
 /// </summary>
 public class Work
 {
@@ -39,6 +39,13 @@ public class Work
     /// </summary>
     public void UpdateCost(decimal cost)
     {
+        if (cost < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(cost),
+                "Стоимость работы не может быть отрицательной.");
+        }
+
         BaseCost = cost;
     }
 
@@ -47,6 +54,13 @@ public class Work
     /// </summary>
     public void UpdateDescription(string description)
     {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new ArgumentException(
+                "Описание работы не может быть пустым.",
+                nameof(description));
+        }
+
         Description = description;
     }
 }

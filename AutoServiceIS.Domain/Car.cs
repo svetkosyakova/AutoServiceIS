@@ -48,4 +48,17 @@ public class Car
         LicensePlate = licensePlate;
         ProductionYear = productionYear;
     }
+
+    /// <summary>
+    /// Возвращает историю заказ-нарядов автомобиля.
+    /// </summary>
+    public IEnumerable<RepairOrder> GetOrderHistory(
+        IEnumerable<RepairOrder> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        return orders
+            .Where(order => order.CarId == Id)
+            .ToList();
+    }
 }

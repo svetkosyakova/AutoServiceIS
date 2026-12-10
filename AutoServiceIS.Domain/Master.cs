@@ -12,23 +12,49 @@ public class Master : Employee
     public string Specialization { get; set; } = string.Empty;
 
     /// <summary>
-    /// Принимает заказ в работу.
+    /// Принимает заказ-наряд в работу.
     /// </summary>
-    public void TakeOrder()
+    public void TakeOrder(RepairOrder order)
     {
+        ArgumentNullException.ThrowIfNull(order);
+
+        order.AssignMaster(Id);
+        order.UpdateStatus("В работе");
     }
 
     /// <summary>
-    /// Отмечает выполненную работу.
+    /// Отмечает выполненную работу и сохраняет её результат.
     /// </summary>
-    public void MarkWorkAsCompleted()
+    public void MarkWorkAsCompleted(
+        PerformedWork work,
+        string result)
     {
+        ArgumentNullException.ThrowIfNull(work);
+
+        work.RecordResult(result);
+        work.CompletionDate = DateTime.UtcNow;
     }
 
     /// <summary>
-    /// Завершает работу.
+    /// Завершает работы по заказ-наряду.
     /// </summary>
-    public void CompleteWork()
+    public void CompleteWork(RepairOrder order)
     {
+        ArgumentNullException.ThrowIfNull(order);
+
+        order.UpdateStatus("Работы выполнены");
+    }
+
+    /// <summary>
+    /// Возвращает заказ-наряды, назначенные этому мастеру.
+    /// </summary>
+    public IEnumerable<RepairOrder> GetOrders(
+        IEnumerable<RepairOrder> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        return orders
+            .Where(order => order.MasterId == Id)
+            .ToList();
     }
 }
