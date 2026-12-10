@@ -1,59 +1,36 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет станцию технического обслуживания автомобилей.
 /// </summary>
-public class ServiceStation
+public sealed class ServiceStation : NamedEntity<ServiceStation>
 {
     /// <summary>
-    /// Уникальный идентификатор СТО.
+    /// Инициализирует новую станцию технического обслуживания.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
-
-    /// <summary>
-    /// Название станции технического обслуживания.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Адрес СТО.
-    /// </summary>
-    public string Address { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Контактный телефон СТО.
-    /// </summary>
-    public string Phone { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Изменяет данные станции технического обслуживания.
-    /// </summary>
-    public void UpdateData(string name, string address, string phone)
+    /// <param name="name">Название станции.</param>
+    /// <param name="address">Адрес станции.</param>
+    /// <param name="phone">Контактный телефон.</param>
+    public ServiceStation(string name, string address, string phone)
+        : base(name)
     {
-        Name = name;
-        Address = address;
-        Phone = phone;
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+
+        Address = address.Trim();
+        Phone = phone.Trim();
     }
 
     /// <summary>
-    /// Возвращает заказ-наряды, оформленные на этой СТО.
+    /// Адрес станции технического обслуживания.
     /// </summary>
-    public IEnumerable<RepairOrder> GetOrders(IEnumerable<RepairOrder> orders)
-    {
-        ArgumentNullException.ThrowIfNull(orders);
-
-        return orders
-            .Where(order => order.ServiceStationId == Id)
-            .ToList();
-    }
+    public string Address { get; private init; }
 
     /// <summary>
-    /// Возвращает переданный список сотрудников.
+    /// Контактный телефон станции.
     /// </summary>
-    public IEnumerable<Employee> GetEmployees(IEnumerable<Employee> employees)
-    {
-        ArgumentNullException.ThrowIfNull(employees);
-        return employees.ToList();
-    }
+    public string Phone { get; private init; }
 }

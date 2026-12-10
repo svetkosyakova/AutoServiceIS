@@ -1,46 +1,53 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет модель автомобиля.
 /// </summary>
-public class Model
+public sealed class Model : NamedEntity<Model>
 {
     /// <summary>
-    /// Уникальный идентификатор модели.
+    /// Инициализирует новую модель автомобиля.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
-
-    /// <summary>
-    /// Идентификатор марки автомобиля.
-    /// </summary>
-    public Guid BrandId { get; set; }
-
-    /// <summary>
-    /// Название модели автомобиля.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Возвращает информацию о модели автомобиля.
-    /// </summary>
-    public string GetInformation()
+    /// <param name="name">Название модели.</param>
+    /// <param name="brand">Марка автомобиля.</param>
+    public Model(string name, Brand brand)
+        : base(name)
     {
-        return $"Модель автомобиля: {Name}";
+        ArgumentNullException.ThrowIfNull(brand);
+
+        Brand = brand;
+        brand.Models.Add(this);
     }
 
     /// <summary>
-    /// Изменяет название модели автомобиля.
+    /// Марка автомобиля.
     /// </summary>
-    public void UpdateData(string name)
+    public Brand Brand { get; private set; }
+
+    /// <summary>
+    /// Автомобили этой модели.
+    /// </summary>
+    public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
+
+    /// <summary>
+    /// Изменяет марку автомобиля.
+    /// </summary>
+    public bool AddBrand(Brand brand)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        ArgumentNullException.ThrowIfNull(brand);
+
+        if (ReferenceEquals(Brand, brand))
         {
-            throw new ArgumentException(
-                "Название модели не может быть пустым.",
-                nameof(name));
+            return false;
         }
 
-        Name = name;
+        Brand.Models.Remove(this);
+        Brand = brand;
+        brand.Models.Add(this);
+
+        return true;
     }
 }

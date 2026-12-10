@@ -1,64 +1,117 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет автомобиль клиента автосервиса.
 /// </summary>
-public class Car
+public sealed class Car : NamedEntity<Car>
 {
-    /// <summary>
-    /// Уникальный идентификатор автомобиля.
-    /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Car(
+        string vin,
+        string licensePlate,
+        int productionYear,
+        Client client,
+        Model model)
+        : base(vin)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(licensePlate);
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(productionYear);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            productionYear,
+            DateTime.Now.Year);
 
-    /// <summary>
-    /// Идентификатор владельца автомобиля.
-    /// </summary>
-    public Guid ClientId { get; set; }
+        LicensePlate = licensePlate.Trim();
+        ProductionYear = productionYear;
 
-    /// <summary>
-    /// Идентификатор модели автомобиля.
-    /// </summary>
-    public Guid ModelId { get; set; }
+        Client = client;
+        Model = model;
 
-    /// <summary>
-    /// VIN автомобиля.
-    /// </summary>
-    public string VIN { get; set; } = string.Empty;
+        client.Cars.Add(this);
+        model.Cars.Add(this);
+    }
 
     /// <summary>
     /// Государственный регистрационный номер.
     /// </summary>
-    public string LicensePlate { get; set; } = string.Empty;
+    public string LicensePlate { get; init; }
 
     /// <summary>
     /// Год выпуска автомобиля.
     /// </summary>
-    public int ProductionYear { get; set; }
+    public int ProductionYear { get; init; }
 
     /// <summary>
-    /// Изменяет основные данные автомобиля.
+    /// Владелец автомобиля.
     /// </summary>
-    public void UpdateData(
-        string vin,
-        string licensePlate,
-        int productionYear)
+    public Client Client { get; set; }
+
+    /// <summary>
+    /// Модель автомобиля.
+    /// </summary>
+    public Model Model { get; set; }
+
+    /// <summary>
+    /// Заказы на обслуживание автомобиля.
+    /// </summary>
+    public ISet<RepairOrder> RepairOrders { get; private set; }
+        = new HashSet<RepairOrder>();
+
+    /// <summary>
+    /// Добавляет заказ на обслуживание автомобиля.
+    /// </summary>
+    public bool AddRepairOrder(RepairOrder order)
     {
-        VIN = vin;
-        LicensePlate = licensePlate;
-        ProductionYear = productionYear;
+        ArgumentNullException.ThrowIfNull(order);
+
+        if (!ReferenceEquals(order.Car, this))
+        {
+            throw new ArgumentException(
+                "Заказ относится к другому автомобилю.",
+                nameof(order));
+        }
+
+        return RepairOrders.Add(order);
     }
 
     /// <summary>
-    /// Возвращает историю заказ-нарядов автомобиля.
+    /// Изменяет владельца автомобиля.
     /// </summary>
-    public IEnumerable<RepairOrder> GetOrderHistory(
-        IEnumerable<RepairOrder> orders)
+    public bool ChangeClient(Client client)
     {
-        ArgumentNullException.ThrowIfNull(orders);
+        ArgumentNullException.ThrowIfNull(client);
 
-        return orders
-            .Where(order => order.CarId == Id)
-            .ToList();
+        if (ReferenceEquals(Client, client))
+        {
+            return false;
+        }
+
+        Client.Cars.Remove(this);
+        Client = client;
+        client.Cars.Add(this);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Изменяет модель автомобиля.
+    /// </summary>
+    public bool ChangeModel(Model model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        if (ReferenceEquals(Model, model))
+        {
+            return false;
+        }
+
+        Model.Cars.Remove(this);
+        Model = model;
+        model.Cars.Add(this);
+
+        return true;
     }
 }

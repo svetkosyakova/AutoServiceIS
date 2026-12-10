@@ -1,59 +1,40 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет клиента автосервиса.
 /// </summary>
-public class Client
+public sealed class Client : NamedEntity<Client>
 {
     /// <summary>
-    /// Уникальный идентификатор клиента.
+    /// Инициализирует нового клиента.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    /// <param name="fullName">ФИО клиента.</param>
+    /// <param name="phone">Номер телефона.</param>
+    /// <param name="email">Электронная почта.</param>
+    public Client(string fullName, string phone, string email)
+        : base(fullName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
 
-    /// <summary>
-    /// Фамилия, имя и отчество клиента.
-    /// </summary>
-    public string FullName { get; set; } = string.Empty;
+        Phone = phone.Trim();
+        Email = email?.Trim();
+    }
 
     /// <summary>
     /// Номер телефона клиента.
     /// </summary>
-    public string Phone { get; set; } = string.Empty;
+    public string Phone { get; private set; }
 
     /// <summary>
     /// Адрес электронной почты клиента.
     /// </summary>
-    public string Email { get; set; } = string.Empty;
+    public string? Email { get; private set; }
 
     /// <summary>
-    /// Изменяет контактные данные клиента.
+    /// Автомобили клиента.
     /// </summary>
-    public void UpdateContacts(string phone, string email)
-    {
-        Phone = phone;
-        Email = email;
-    }
-
-    /// <summary>
-    /// Добавляет автомобиль клиенту.
-    /// </summary>
-    public void AddCar(Car car)
-    {
-        ArgumentNullException.ThrowIfNull(car);
-        car.ClientId = Id;
-    }
-
-    /// <summary>
-    /// Возвращает историю обслуживания клиента.
-    /// </summary>
-    public IEnumerable<RepairOrder> GetServiceHistory(
-        IEnumerable<RepairOrder> orders)
-    {
-        ArgumentNullException.ThrowIfNull(orders);
-
-        return orders
-            .Where(order => order.ClientId == Id)
-            .ToList();
-    }
+    public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
 }

@@ -1,47 +1,24 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет марку автомобиля.
 /// </summary>
-public class Brand
+public sealed class Brand : NamedEntity<Brand>
 {
     /// <summary>
-    /// Уникальный идентификатор марки.
+    /// Инициализирует новую марку автомобиля.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
-
-    /// <summary>
-    /// Название марки автомобиля.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Изменяет название марки.
-    /// </summary>
-    public void UpdateData(string name)
+    /// <param name="name">Название марки.</param>
+    public Brand(string name)
+        : base(name)
     {
-        Name = name;
     }
 
     /// <summary>
-    /// Добавляет модель к этой марке.
+    /// Модели автомобилей этой марки.
     /// </summary>
-    public void AddModel(Model model)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-        model.BrandId = Id;
-    }
-
-    /// <summary>
-    /// Возвращает модели, относящиеся к этой марке.
-    /// </summary>
-    public IEnumerable<Model> GetModels(IEnumerable<Model> models)
-    {
-        ArgumentNullException.ThrowIfNull(models);
-
-        return models
-            .Where(model => model.BrandId == Id)
-            .ToList();
-    }
+    public ISet<Model> Models { get; private set; } = new HashSet<Model>();
 }

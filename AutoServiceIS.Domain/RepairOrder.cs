@@ -1,138 +1,85 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет заказ-наряд на обслуживание автомобиля.
 /// </summary>
-public class RepairOrder
+public sealed class RepairOrder : NamedEntity<RepairOrder>
 {
-    /// <summary>
-    /// Уникальный идентификатор заказ-наряда.
-    /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public RepairOrder(
+        string name,
+        Car car,
+        ServiceStation serviceStation)
+        : base(name)
+    {
+        ArgumentNullException.ThrowIfNull(car);
+        ArgumentNullException.ThrowIfNull(serviceStation);
+
+        Car = car;
+        ServiceStation = serviceStation;
+
+        car.AddRepairOrder(this);
+    }
 
     /// <summary>
-    /// Идентификатор автомобиля.
+    /// Автомобиль, принятый на обслуживание.
     /// </summary>
-    public Guid CarId { get; set; }
+    public Car Car { get; private set; }
 
     /// <summary>
-    /// Идентификатор станции технического обслуживания.
+    /// Станция технического обслуживания.
     /// </summary>
-    public Guid ServiceStationId { get; set; }
-
-    /// <summary>
-    /// Идентификатор клиента.
-    /// </summary>
-    public Guid ClientId { get; set; }
-
-    /// <summary>
-    /// Идентификатор менеджера.
-    /// </summary>
-    public Guid ManagerId { get; set; }
-
-    /// <summary>
-    /// Идентификатор мастера.
-    /// </summary>
-    public Guid MasterId { get; set; }
+    public ServiceStation ServiceStation { get; private set; }
 
     /// <summary>
     /// Дата создания заказ-наряда.
     /// </summary>
-    public DateTime CreationDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreationDate { get; private init; } = DateTime.UtcNow;
 
     /// <summary>
     /// Дата завершения заказ-наряда.
     /// </summary>
-    public DateTime? CompletionDate { get; set; }
+    public DateTime? CompletionDate { get; private set; }
 
     /// <summary>
     /// Статус заказ-наряда.
     /// </summary>
-    public string Status { get; set; } = "Новый";
+    public string Status { get; private set; } = "Новый";
 
     /// <summary>
-    /// Итоговая стоимость заказ-наряда.
+    /// Выполненные работы.
     /// </summary>
-    public decimal TotalCost { get; set; }
+    public ISet<PerformedWork> PerformedWorks { get; private set; }
+        = new HashSet<PerformedWork>();
 
     /// <summary>
-    /// Добавляет выполненную работу в заказ-наряд.
+    /// Использованные запчасти.
     /// </summary>
-    public void AddWork(PerformedWork work)
-    {
-        ArgumentNullException.ThrowIfNull(work);
-        work.RepairOrderId = Id;
-    }
+    public ISet<UsedPart> UsedParts { get; private set; }
+        = new HashSet<UsedPart>();
 
     /// <summary>
-    /// Добавляет использованную запчасть в заказ-наряд.
-    /// </summary>
-    public void AddPart(UsedPart part)
-    {
-        ArgumentNullException.ThrowIfNull(part);
-        part.RepairOrderId = Id;
-    }
-
-    /// <summary>
-    /// Назначает мастера на заказ-наряд.
-    /// </summary>
-    public void AssignMaster(Guid masterId)
-    {
-        if (masterId == Guid.Empty)
-        {
-            throw new ArgumentException(
-                "Идентификатор мастера не может быть пустым.",
-                nameof(masterId));
-        }
-
-        MasterId = masterId;
-    }
-
-    /// <summary>
-    /// Рассчитывает итоговую стоимость работ и запчастей.
-    /// </summary>
-    public decimal CalculateCost(
-        IEnumerable<PerformedWork> performedWorks,
-        IEnumerable<UsedPart> usedParts)
-    {
-        ArgumentNullException.ThrowIfNull(performedWorks);
-        ArgumentNullException.ThrowIfNull(usedParts);
-
-        decimal worksCost = performedWorks
-            .Where(work => work.RepairOrderId == Id)
-            .Sum(work => work.CalculateCost());
-
-        decimal partsCost = usedParts
-            .Where(part => part.RepairOrderId == Id)
-            .Sum(part => part.CalculateCost());
-
-        TotalCost = worksCost + partsCost;
-
-        return TotalCost;
-    }
-
-    /// <summary>
-    /// Изменяет статус заказ-наряда.
-    /// </summary>
-    public void UpdateStatus(string status)
-    {
-        if (string.IsNullOrWhiteSpace(status))
-        {
-            throw new ArgumentException(
-                "Статус не может быть пустым.",
-                nameof(status));
-        }
-
-        Status = status;
-    }
-
-    /// <summary>
-    /// Закрывает заказ-наряд.
+    /// Завершает заказ-наряд.
     /// </summary>
     public void CloseOrder()
     {
+        if (CompletionDate.HasValue)
+        {
+            return;
+        }
+
         Status = "Завершён";
         CompletionDate = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Рассчитывает итоговую стоимость заказ-наряда.
+    /// </summary>
+    public decimal CalculateCost()
+    {
+        return PerformedWorks.Sum(work => work.CalculateCost())
+            + UsedParts.Sum(part => part.CalculateCost());
     }
 }

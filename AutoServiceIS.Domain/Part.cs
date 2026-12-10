@@ -1,61 +1,42 @@
 
 namespace AutoServiceIS.Domain;
 
+using AutoServiceIS.Domain.Abstract;
+
 /// <summary>
 /// Представляет запчасть, используемую в автосервисе.
 /// </summary>
-public class Part
+public sealed class Part : NamedEntity<Part>
 {
     /// <summary>
-    /// Уникальный идентификатор запчасти.
-    /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
-
-    /// <summary>
-    /// Название запчасти.
-    /// </summary>
-    public string Name { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Артикул запчасти.
-    /// </summary>
-    public string Article { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Цена запчасти.
-    /// </summary>
-    public decimal Price { get; set; }
-
-    /// <summary>
-    /// Возвращает информацию о запчасти.
-    /// </summary>
-    public string GetInformation()
+    /// Инициализирует новую запчасть.
+/// </summary>
+    /// <param name="name">Название запчасти.</param>
+    /// <param name="article">Артикул запчасти.</param>
+    /// <param name="price">Цена запчасти.</param>
+    public Part(string name, string article, decimal price)
+        : base(name)
     {
-        return $"Запчасть: {Name}, артикул: {Article}, цена: {Price}";
-    }
+        ArgumentException.ThrowIfNullOrWhiteSpace(article);
+        ArgumentOutOfRangeException.ThrowIfNegative(price);
 
-    /// <summary>
-    /// Изменяет цену запчасти.
-    /// </summary>
-    public void UpdatePrice(decimal price)
-    {
-        if (price < 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(price),
-                "Цена запчасти не может быть отрицательной.");
-        }
-
+        Article = article.Trim();
         Price = price;
     }
 
     /// <summary>
-    /// Проверяет корректность данных запчасти.
+    /// Артикул запчасти.
     /// </summary>
-    public bool ValidateData()
-    {
-        return !string.IsNullOrWhiteSpace(Name)
-            && !string.IsNullOrWhiteSpace(Article)
-            && Price >= 0;
-    }
+    public string Article { get; private init; }
+
+    /// <summary>
+    /// Цена запчасти.
+    /// </summary>
+    public decimal Price { get; private set; }
+
+    /// <summary>
+    /// Использование этой запчасти в заказ-нарядах.
+    /// </summary>
+    public ISet<UsedPart> UsedParts { get; private set; }
+        = new HashSet<UsedPart>();
 }

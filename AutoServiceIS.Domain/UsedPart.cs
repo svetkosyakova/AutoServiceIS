@@ -4,32 +4,54 @@ namespace AutoServiceIS.Domain;
 /// <summary>
 /// Представляет запчасть, использованную при выполнении заказ-наряда.
 /// </summary>
-public class UsedPart
+public sealed class UsedPart
 {
     /// <summary>
-    /// Уникальный идентификатор использованной запчасти.
+    /// Инициализирует новую использованную запчасть.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    /// <param name="repairOrder">Заказ-наряд.</param>
+    /// <param name="part">Запчасть.</param>
+    /// <param name="quantity">Количество.</param>
+    /// <param name="priceAtUsage">Цена на момент использования.</param>
+    public UsedPart(
+        RepairOrder repairOrder,
+        Part part,
+        int quantity,
+        decimal priceAtUsage)
+    {
+        ArgumentNullException.ThrowIfNull(repairOrder);
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        ArgumentOutOfRangeException.ThrowIfNegative(priceAtUsage);
+
+        RepairOrder = repairOrder;
+        Part = part;
+        Quantity = quantity;
+        PriceAtUsage = priceAtUsage;
+
+        repairOrder.UsedParts.Add(this);
+        part.UsedParts.Add(this);
+    }
 
     /// <summary>
-    /// Идентификатор заказ-наряда.
+    /// Заказ-наряд.
     /// </summary>
-    public Guid RepairOrderId { get; set; }
+    public RepairOrder RepairOrder { get; private init; }
 
     /// <summary>
-    /// Идентификатор запчасти.
+    /// Запчасть.
     /// </summary>
-    public Guid PartId { get; set; }
+    public Part Part { get; private init; }
 
     /// <summary>
     /// Количество использованных единиц запчасти.
     /// </summary>
-    public int Quantity { get; set; }
+    public int Quantity { get; private set; }
 
     /// <summary>
     /// Цена одной единицы запчасти на момент использования.
     /// </summary>
-    public decimal PriceAtUsage { get; set; }
+    public decimal PriceAtUsage { get; private init; }
 
     /// <summary>
     /// Рассчитывает стоимость использованных запчастей.
@@ -44,13 +66,7 @@ public class UsedPart
     /// </summary>
     public void UpdateQuantity(int quantity)
     {
-        if (quantity <= 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(quantity),
-                "Количество запчастей должно быть больше нуля.");
-        }
-
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         Quantity = quantity;
     }
 }

@@ -4,51 +4,62 @@ namespace AutoServiceIS.Domain;
 /// <summary>
 /// Представляет выполненную работу в рамках заказ-наряда.
 /// </summary>
-public class PerformedWork
+public sealed class PerformedWork
 {
     /// <summary>
-    /// Уникальный идентификатор выполненной работы.
+    /// Инициализирует новую выполненную работу.
     /// </summary>
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public PerformedWork(
+        RepairOrder repairOrder,
+        Work work,
+        decimal cost)
+    {
+        ArgumentNullException.ThrowIfNull(repairOrder);
+        ArgumentNullException.ThrowIfNull(work);
+        ArgumentOutOfRangeException.ThrowIfNegative(cost);
+
+        RepairOrder = repairOrder;
+        Work = work;
+        Cost = cost;
+
+        repairOrder.PerformedWorks.Add(this);
+        work.PerformedWorks.Add(this);
+    }
 
     /// <summary>
-    /// Идентификатор заказ-наряда.
+    /// Заказ-наряд.
     /// </summary>
-    public Guid RepairOrderId { get; set; }
+    public RepairOrder RepairOrder { get; private init; }
 
     /// <summary>
-    /// Идентификатор работы из справочника.
+    /// Работа из справочника.
     /// </summary>
-    public Guid WorkId { get; set; }
+    public Work Work { get; private init; }
 
     /// <summary>
     /// Стоимость выполненной работы.
     /// </summary>
-    public decimal Cost { get; set; }
+    public decimal Cost { get; private init; }
 
     /// <summary>
     /// Результат выполнения работы.
     /// </summary>
-    public string Result { get; set; } = string.Empty;
+    public string? Result { get; private set; }
 
     /// <summary>
     /// Дата завершения работы.
     /// </summary>
-    public DateTime CompletionDate { get; set; }
+    public DateTime? CompletionDate { get; private set; }
 
     /// <summary>
     /// Записывает результат выполнения работы.
     /// </summary>
     public void RecordResult(string result)
     {
-        if (string.IsNullOrWhiteSpace(result))
-        {
-            throw new ArgumentException(
-                "Результат работы не может быть пустым.",
-                nameof(result));
-        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(result);
 
-        Result = result;
+        Result = result.Trim();
+        CompletionDate = DateTime.UtcNow;
     }
 
     /// <summary>
@@ -57,13 +68,5 @@ public class PerformedWork
     public decimal CalculateCost()
     {
         return Cost;
-    }
-
-    /// <summary>
-    /// Изменяет результат выполнения работы.
-    /// </summary>
-    public void UpdateResult(string result)
-    {
-        RecordResult(result);
     }
 }
