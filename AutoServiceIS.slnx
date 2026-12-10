@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AutoServiceIS.Api/AutoServiceIS.Api.csproj" />
+  <Project Path="AutoServiceIS.Domain/AutoServiceIS.Domain.csproj" />
+</Solution>
