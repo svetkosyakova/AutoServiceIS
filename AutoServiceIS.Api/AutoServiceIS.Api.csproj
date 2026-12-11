@@ -1,13 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>d121961b-8ba0-4620-9f3a-e4b1415ace6f</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AutoServiceIS.Domain\AutoServiceIS.Domain.csproj" />
+    <ProjectReference Include="..\AutoServiceIS.Infrastructure\AutoServiceIS.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

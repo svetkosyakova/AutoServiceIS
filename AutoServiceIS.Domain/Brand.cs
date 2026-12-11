@@ -1,0 +1,24 @@
+
+namespace AutoServiceIS.Domain;
+
+using AutoServiceIS.Domain.Abstract;
+
+/// <summary>
+/// Представляет марку автомобиля.
+/// </summary>
+public sealed class Brand : NamedEntity<Brand>
+{
+    /// <summary>
+    /// Инициализирует новую марку автомобиля.
+    /// </summary>
+    /// <param name="name">Название марки.</param>
+    public Brand(string name)
+        : base(name)
+    {
+    }
+
+    /// <summary>
+    /// Модели автомобилей этой марки.
+    /// </summary>
+    public ISet<Model> Models { get; private set; } = new HashSet<Model>();
+}
