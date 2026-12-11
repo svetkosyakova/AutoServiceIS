@@ -9,6 +9,15 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class ServiceStation : NamedEntity<ServiceStation>
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private ServiceStation()
+    {
+        Address = null!;
+        Phone = null!;
+    }
+
+    /// <summary>
     /// Инициализирует новую станцию технического обслуживания.
     /// </summary>
     /// <param name="name">Название станции.</param>

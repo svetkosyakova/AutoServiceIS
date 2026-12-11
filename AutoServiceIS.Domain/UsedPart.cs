@@ -7,6 +7,20 @@ namespace AutoServiceIS.Domain;
 public sealed class UsedPart
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private UsedPart()
+    {
+        RepairOrder = null!;
+        Part = null!;
+    }
+
+    /// <summary>
+    /// Уникальный идентификатор использованной запчасти.
+    /// </summary>
+    public Guid Id { get; private set; }
+
+    /// <summary>
     /// Инициализирует новую использованную запчасть.
     /// </summary>
     /// <param name="repairOrder">Заказ-наряд.</param>

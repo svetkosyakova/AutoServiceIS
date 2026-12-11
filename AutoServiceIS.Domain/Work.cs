@@ -9,6 +9,14 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Work : NamedEntity<Work>
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Work()
+    {
+        Description = null!;
+    }
+
+    /// <summary>
     /// Инициализирует новую работу.
     /// </summary>
     /// <param name="name">Название работы.</param>

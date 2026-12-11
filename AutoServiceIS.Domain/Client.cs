@@ -9,6 +9,14 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Client : NamedEntity<Client>
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Client()
+    {
+        Phone = null!;
+    }
+
+    /// <summary>
     /// Инициализирует нового клиента.
     /// </summary>
     /// <param name="fullName">ФИО клиента.</param>
