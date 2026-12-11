@@ -9,8 +9,16 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Part : NamedEntity<Part>
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Part()
+    {
+        Article = null!;
+    }
+
+    /// <summary>
     /// Инициализирует новую запчасть.
-/// </summary>
+    /// </summary>
     /// <param name="name">Название запчасти.</param>
     /// <param name="article">Артикул запчасти.</param>
     /// <param name="price">Цена запчасти.</param>

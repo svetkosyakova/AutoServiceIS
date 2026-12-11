@@ -11,8 +11,15 @@ public abstract class NamedEntity<T>
 
     /// <summary>
     /// Уникальный идентификатор сущности.
-/// </summary>
+    /// </summary>
     public Guid Id { get; private set; }
+
+    /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    protected NamedEntity()
+    {
+    }
 
     /// <summary>
     /// Инициализирует новую именованную сущность.

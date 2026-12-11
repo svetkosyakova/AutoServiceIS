@@ -8,6 +8,16 @@ using AutoServiceIS.Domain.Abstract;
 /// </summary>
 public sealed class Car : NamedEntity<Car>
 {
+    /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Car()
+    {
+        LicensePlate = null!;
+        Client = null!;
+        Model = null!;
+    }
+
     public Car(
         string vin,
         string licensePlate,

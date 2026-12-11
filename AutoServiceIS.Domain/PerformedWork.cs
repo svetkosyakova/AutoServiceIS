@@ -7,6 +7,20 @@ namespace AutoServiceIS.Domain;
 public sealed class PerformedWork
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private PerformedWork()
+    {
+        RepairOrder = null!;
+        Work = null!;
+    }
+
+    /// <summary>
+    /// Уникальный идентификатор выполненной работы.
+    /// </summary>
+    public Guid Id { get; private set; }
+
+    /// <summary>
     /// Инициализирует новую выполненную работу.
     /// </summary>
     public PerformedWork(

@@ -8,6 +8,15 @@ using AutoServiceIS.Domain.Abstract;
 /// </summary>
 public sealed class RepairOrder : NamedEntity<RepairOrder>
 {
+    /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private RepairOrder()
+    {
+        Car = null!;
+        ServiceStation = null!;
+    }
+
     public RepairOrder(
         string name,
         Car car,

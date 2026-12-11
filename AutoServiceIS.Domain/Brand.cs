@@ -9,6 +9,13 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Brand : NamedEntity<Brand>
 {
     /// <summary>
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Brand()
+    {
+    }
+
+    /// <summary>
     /// Инициализирует новую марку автомобиля.
     /// </summary>
     /// <param name="name">Название марки.</param>
