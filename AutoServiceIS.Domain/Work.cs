@@ -19,9 +19,6 @@ public sealed class Work : NamedEntity<Work>
     /// <summary>
     /// Инициализирует новую работу.
     /// </summary>
-    /// <param name="name">Название работы.</param>
-    /// <param name="description">Описание работы.</param>
-    /// <param name="baseCost">Базовая стоимость работы.</param>
     public Work(string name, string description, decimal baseCost)
         : base(name)
     {
@@ -47,4 +44,21 @@ public sealed class Work : NamedEntity<Work>
     /// </summary>
     public ISet<PerformedWork> PerformedWorks { get; private set; }
         = new HashSet<PerformedWork>();
+
+    /// <summary>
+    /// Изменяет название работы.
+    /// </summary>
+    public void Rename(string name)
+    {
+        Name = name;
+    }
+
+    /// <summary>
+    /// Изменяет базовую стоимость работы.
+    /// </summary>
+    public void ChangeBaseCost(decimal baseCost)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(baseCost);
+        BaseCost = baseCost;
+    }
 }

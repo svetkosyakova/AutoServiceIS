@@ -20,14 +20,10 @@ public sealed class ServiceStation : NamedEntity<ServiceStation>
     /// <summary>
     /// Инициализирует новую станцию технического обслуживания.
     /// </summary>
-    /// <param name="name">Название станции.</param>
-    /// <param name="address">Адрес станции.</param>
-    /// <param name="phone">Контактный телефон.</param>
     public ServiceStation(string name, string address, string phone)
         : base(name)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(address);
-        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+        ValidateDetails(address, phone);
 
         Address = address.Trim();
         Phone = phone.Trim();
@@ -36,10 +32,28 @@ public sealed class ServiceStation : NamedEntity<ServiceStation>
     /// <summary>
     /// Адрес станции технического обслуживания.
     /// </summary>
-    public string Address { get; private init; }
+    public string Address { get; private set; }
 
     /// <summary>
     /// Контактный телефон станции.
     /// </summary>
-    public string Phone { get; private init; }
+    public string Phone { get; private set; }
+
+    /// <summary>
+    /// Изменяет название, адрес и телефон станции.
+    /// </summary>
+    public void UpdateDetails(string name, string address, string phone)
+    {
+        ValidateDetails(address, phone);
+
+        Name = name;
+        Address = address.Trim();
+        Phone = phone.Trim();
+    }
+
+    private static void ValidateDetails(string address, string phone)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+    }
 }

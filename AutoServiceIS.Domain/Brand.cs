@@ -28,4 +28,13 @@ public sealed class Brand : NamedEntity<Brand>
     /// Модели автомобилей этой марки.
     /// </summary>
     public ISet<Model> Models { get; private set; } = new HashSet<Model>();
+
+    /// <summary>
+    /// Изменяет название марки.
+    /// </summary>
+    /// <param name="name">Новое название марки.</param>
+    public void Rename(string name)
+    {
+        Name = name;
+    }
 }
