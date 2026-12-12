@@ -19,8 +19,6 @@ public sealed class Model : NamedEntity<Model>
     /// <summary>
     /// Инициализирует новую модель автомобиля.
     /// </summary>
-    /// <param name="name">Название модели.</param>
-    /// <param name="brand">Марка автомобиля.</param>
     public Model(string name, Brand brand)
         : base(name)
     {
@@ -39,6 +37,14 @@ public sealed class Model : NamedEntity<Model>
     /// Автомобили этой модели.
     /// </summary>
     public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
+
+    /// <summary>
+    /// Изменяет название модели.
+    /// </summary>
+    public void Rename(string name)
+    {
+        Name = name;
+    }
 
     /// <summary>
     /// Изменяет марку автомобиля.

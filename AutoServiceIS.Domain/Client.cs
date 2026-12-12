@@ -19,10 +19,7 @@ public sealed class Client : NamedEntity<Client>
     /// <summary>
     /// Инициализирует нового клиента.
     /// </summary>
-    /// <param name="fullName">ФИО клиента.</param>
-    /// <param name="phone">Номер телефона.</param>
-    /// <param name="email">Электронная почта.</param>
-    public Client(string fullName, string phone, string email)
+    public Client(string fullName, string phone, string? email)
         : base(fullName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(phone);
@@ -31,18 +28,21 @@ public sealed class Client : NamedEntity<Client>
         Email = email?.Trim();
     }
 
-    /// <summary>
-    /// Номер телефона клиента.
-    /// </summary>
     public string Phone { get; private set; }
 
-    /// <summary>
-    /// Адрес электронной почты клиента.
-    /// </summary>
     public string? Email { get; private set; }
 
-    /// <summary>
-    /// Автомобили клиента.
-    /// </summary>
     public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
+
+    /// <summary>
+    /// Обновляет данные клиента.
+    /// </summary>
+    public void UpdateDetails(string fullName, string phone, string? email)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+
+        Name = fullName;
+        Phone = phone.Trim();
+        Email = email?.Trim();
+    }
 }

@@ -19,9 +19,6 @@ public sealed class Part : NamedEntity<Part>
     /// <summary>
     /// Инициализирует новую запчасть.
     /// </summary>
-    /// <param name="name">Название запчасти.</param>
-    /// <param name="article">Артикул запчасти.</param>
-    /// <param name="price">Цена запчасти.</param>
     public Part(string name, string article, decimal price)
         : base(name)
     {
@@ -47,4 +44,21 @@ public sealed class Part : NamedEntity<Part>
     /// </summary>
     public ISet<UsedPart> UsedParts { get; private set; }
         = new HashSet<UsedPart>();
+
+    /// <summary>
+    /// Изменяет название запчасти.
+    /// </summary>
+    public void Rename(string name)
+    {
+        Name = name;
+    }
+
+    /// <summary>
+    /// Изменяет цену запчасти.
+    /// </summary>
+    public void ChangePrice(decimal price)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(price);
+        Price = price;
+    }
 }
