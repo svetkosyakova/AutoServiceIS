@@ -1,7 +1,10 @@
+// <copyright file="RepairOrder.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет заказ-наряд на обслуживание автомобиля.
@@ -9,14 +12,14 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class RepairOrder : NamedEntity<RepairOrder>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
+    /// Инициализирует новый экземпляр класса <see cref="RepairOrder"/>.
+    /// Открывает заказ-наряд для автомобиля.
     /// </summary>
-    private RepairOrder()
-    {
-        Car = null!;
-        ServiceStation = null!;
-    }
-
+    /// <param name="name">Номер заказ-наряда.</param>
+    /// <param name="car">Автомобиль.</param>
+    /// <param name="serviceStation">Станция обслуживания.</param>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public RepairOrder(
         string name,
         Car car,
@@ -26,10 +29,20 @@ public sealed class RepairOrder : NamedEntity<RepairOrder>
         ArgumentNullException.ThrowIfNull(car);
         ArgumentNullException.ThrowIfNull(serviceStation);
 
-        Car = car;
-        ServiceStation = serviceStation;
+        this.Car = car;
+        this.ServiceStation = serviceStation;
 
         car.AddRepairOrder(this);
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="RepairOrder"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private RepairOrder()
+    {
+        this.Car = null!;
+        this.ServiceStation = null!;
     }
 
     /// <summary>
@@ -61,34 +74,35 @@ public sealed class RepairOrder : NamedEntity<RepairOrder>
     /// Выполненные работы.
     /// </summary>
     public ISet<PerformedWork> PerformedWorks { get; private set; }
-        = new HashSet<PerformedWork>();
+        = new HashSet<PerformedWork>(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Использованные запчасти.
     /// </summary>
     public ISet<UsedPart> UsedParts { get; private set; }
-        = new HashSet<UsedPart>();
+        = new HashSet<UsedPart>(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Завершает заказ-наряд.
     /// </summary>
     public void CloseOrder()
     {
-        if (CompletionDate.HasValue)
+        if (this.CompletionDate.HasValue)
         {
             return;
         }
 
-        Status = "Завершён";
-        CompletionDate = DateTime.UtcNow;
+        this.Status = "Завершён";
+        this.CompletionDate = DateTime.UtcNow;
     }
 
     /// <summary>
     /// Рассчитывает итоговую стоимость заказ-наряда.
     /// </summary>
+    /// <returns>Стоимость в денежных единицах.</returns>
     public decimal CalculateCost()
     {
-        return PerformedWorks.Sum(work => work.CalculateCost())
-            + UsedParts.Sum(part => part.CalculateCost());
+        return this.PerformedWorks.Sum(work => work.CalculateCost())
+            + this.UsedParts.Sum(part => part.CalculateCost());
     }
 }

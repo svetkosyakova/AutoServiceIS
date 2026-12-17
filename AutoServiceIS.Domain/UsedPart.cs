@@ -1,32 +1,25 @@
+// <copyright file="UsedPart.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
+
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет запчасть, использованную при выполнении заказ-наряда.
 /// </summary>
-public sealed class UsedPart
+public sealed class UsedPart : Entity<UsedPart>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
-    /// </summary>
-    private UsedPart()
-    {
-        RepairOrder = null!;
-        Part = null!;
-    }
-
-    /// <summary>
-    /// Уникальный идентификатор использованной запчасти.
-    /// </summary>
-    public Guid Id { get; private set; }
-
-    /// <summary>
-    /// Инициализирует новую использованную запчасть.
+    /// Инициализирует новый экземпляр класса <see cref="UsedPart"/>.
     /// </summary>
     /// <param name="repairOrder">Заказ-наряд.</param>
     /// <param name="part">Запчасть.</param>
     /// <param name="quantity">Количество.</param>
     /// <param name="priceAtUsage">Цена на момент использования.</param>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Числовое значение выходит за допустимый диапазон.</exception>
     public UsedPart(
         RepairOrder repairOrder,
         Part part,
@@ -38,13 +31,23 @@ public sealed class UsedPart
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
         ArgumentOutOfRangeException.ThrowIfNegative(priceAtUsage);
 
-        RepairOrder = repairOrder;
-        Part = part;
-        Quantity = quantity;
-        PriceAtUsage = priceAtUsage;
+        this.RepairOrder = repairOrder;
+        this.Part = part;
+        this.Quantity = quantity;
+        this.PriceAtUsage = priceAtUsage;
 
         repairOrder.UsedParts.Add(this);
         part.UsedParts.Add(this);
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="UsedPart"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private UsedPart()
+    {
+        this.RepairOrder = null!;
+        this.Part = null!;
     }
 
     /// <summary>
@@ -70,17 +73,20 @@ public sealed class UsedPart
     /// <summary>
     /// Рассчитывает стоимость использованных запчастей.
     /// </summary>
+    /// <returns>Стоимость в денежных единицах.</returns>
     public decimal CalculateCost()
     {
-        return Quantity * PriceAtUsage;
+        return this.Quantity * this.PriceAtUsage;
     }
 
     /// <summary>
     /// Изменяет количество использованных запчастей.
     /// </summary>
+    /// <param name="quantity">Количество запчастей.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Числовое значение выходит за допустимый диапазон.</exception>
     public void UpdateQuantity(int quantity)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
-        Quantity = quantity;
+        this.Quantity = quantity;
     }
 }

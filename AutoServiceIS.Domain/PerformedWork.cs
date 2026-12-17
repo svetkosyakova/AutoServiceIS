@@ -1,28 +1,24 @@
+// <copyright file="PerformedWork.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
+
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет выполненную работу в рамках заказ-наряда.
 /// </summary>
-public sealed class PerformedWork
+public sealed class PerformedWork : Entity<PerformedWork>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
+    /// Инициализирует новый экземпляр класса <see cref="PerformedWork"/>.
     /// </summary>
-    private PerformedWork()
-    {
-        RepairOrder = null!;
-        Work = null!;
-    }
-
-    /// <summary>
-    /// Уникальный идентификатор выполненной работы.
-    /// </summary>
-    public Guid Id { get; private set; }
-
-    /// <summary>
-    /// Инициализирует новую выполненную работу.
-    /// </summary>
+    /// <param name="repairOrder">Заказ-наряд.</param>
+    /// <param name="work">Выполненная работа.</param>
+    /// <param name="cost">Стоимость работы.</param>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Числовое значение выходит за допустимый диапазон.</exception>
     public PerformedWork(
         RepairOrder repairOrder,
         Work work,
@@ -32,12 +28,22 @@ public sealed class PerformedWork
         ArgumentNullException.ThrowIfNull(work);
         ArgumentOutOfRangeException.ThrowIfNegative(cost);
 
-        RepairOrder = repairOrder;
-        Work = work;
-        Cost = cost;
+        this.RepairOrder = repairOrder;
+        this.Work = work;
+        this.Cost = cost;
 
         repairOrder.PerformedWorks.Add(this);
         work.PerformedWorks.Add(this);
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="PerformedWork"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private PerformedWork()
+    {
+        this.RepairOrder = null!;
+        this.Work = null!;
     }
 
     /// <summary>
@@ -68,19 +74,22 @@ public sealed class PerformedWork
     /// <summary>
     /// Записывает результат выполнения работы.
     /// </summary>
+    /// <param name="result">Результат работы.</param>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public void RecordResult(string result)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(result);
 
-        Result = result.Trim();
-        CompletionDate = DateTime.UtcNow;
+        this.Result = result.Trim();
+        this.CompletionDate = DateTime.UtcNow;
     }
 
     /// <summary>
     /// Возвращает стоимость выполненной работы.
     /// </summary>
+    /// <returns>Стоимость в денежных единицах.</returns>
     public decimal CalculateCost()
     {
-        return Cost;
+        return this.Cost;
     }
 }
