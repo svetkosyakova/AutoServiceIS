@@ -1,7 +1,10 @@
+// <copyright file="ServiceStation.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет станцию технического обслуживания автомобилей.
@@ -9,28 +12,30 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class ServiceStation : NamedEntity<ServiceStation>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
-    /// </summary>
-    private ServiceStation()
-    {
-        Address = null!;
-        Phone = null!;
-    }
-
-    /// <summary>
-    /// Инициализирует новую станцию технического обслуживания.
+    /// Инициализирует новый экземпляр класса <see cref="ServiceStation"/>.
     /// </summary>
     /// <param name="name">Название станции.</param>
     /// <param name="address">Адрес станции.</param>
     /// <param name="phone">Контактный телефон.</param>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public ServiceStation(string name, string address, string phone)
         : base(name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
         ArgumentException.ThrowIfNullOrWhiteSpace(phone);
 
-        Address = address.Trim();
-        Phone = phone.Trim();
+        this.Address = address.Trim();
+        this.Phone = phone.Trim();
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="ServiceStation"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private ServiceStation()
+    {
+        this.Address = null!;
+        this.Phone = null!;
     }
 
     /// <summary>
