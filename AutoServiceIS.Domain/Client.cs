@@ -1,7 +1,10 @@
+// <copyright file="Client.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет клиента автосервиса.
@@ -9,26 +12,28 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Client : NamedEntity<Client>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
-    /// </summary>
-    private Client()
-    {
-        Phone = null!;
-    }
-
-    /// <summary>
-    /// Инициализирует нового клиента.
+    /// Инициализирует новый экземпляр класса <see cref="Client"/>.
     /// </summary>
     /// <param name="fullName">ФИО клиента.</param>
     /// <param name="phone">Номер телефона.</param>
     /// <param name="email">Электронная почта.</param>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public Client(string fullName, string phone, string email)
         : base(fullName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(phone);
 
-        Phone = phone.Trim();
-        Email = email?.Trim();
+        this.Phone = phone.Trim();
+        this.Email = email?.Trim();
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="Client"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Client()
+    {
+        this.Phone = null!;
     }
 
     /// <summary>
@@ -44,5 +49,5 @@ public sealed class Client : NamedEntity<Client>
     /// <summary>
     /// Автомобили клиента.
     /// </summary>
-    public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
+    public ISet<Car> Cars { get; private set; } = new HashSet<Car>(ReferenceEqualityComparer.Instance);
 }
