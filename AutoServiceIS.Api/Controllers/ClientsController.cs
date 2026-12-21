@@ -16,6 +16,8 @@ public sealed class ClientsController : ControllerBase
 {
     private readonly AppDbContext dbContext;
 
+    /// <summary>Создаёт контроллер для работы с данными клиентов.</summary>
+    /// <param name="dbContext">Контекст базы данных автосервиса.</param>
     public ClientsController(AppDbContext dbContext)
     {
         this.dbContext = dbContext;
@@ -45,9 +47,10 @@ public sealed class ClientsController : ControllerBase
     /// <summary>
     /// Получает клиента по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(ClientResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<ClientResponse>> GetById(Guid id)
     {
         var client = await dbContext.Clients
@@ -73,9 +76,10 @@ public sealed class ClientsController : ControllerBase
     /// <summary>
     /// Создаёт нового клиента.
     /// </summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
     [ProducesResponseType(typeof(ClientResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<ClientResponse>> Create(
         CreateClientRequest request)
     {
@@ -104,10 +108,12 @@ public sealed class ClientsController : ControllerBase
     /// <summary>
     /// Обновляет данные клиента.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(
         Guid id,
         UpdateClientRequest request)
@@ -132,9 +138,10 @@ public sealed class ClientsController : ControllerBase
     /// <summary>
     /// Удаляет клиента.
     /// </summary>
+    /// <param name="id">Идентификатор клиента.</param>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var client = await dbContext.Clients.FindAsync(id);

@@ -7,18 +7,23 @@ using AutoServiceIS.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+/// <summary>Операции с записями автомобилей.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class CarsController : ControllerBase
 {
     private readonly AppDbContext dbContext;
 
+    /// <summary>Создаёт контроллер для работы с данными автомобилей.</summary>
+    /// <param name="dbContext">Контекст базы данных автосервиса.</param>
     public CarsController(AppDbContext dbContext)
     {
         this.dbContext = dbContext;
     }
 
+    /// <summary>Возвращает список автомобилей.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<CarResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<CarResponse>>> GetAll()
     {
         var cars = await dbContext.Cars
@@ -40,7 +45,11 @@ public sealed class CarsController : ControllerBase
         return Ok(cars);
     }
 
+    /// <summary>Возвращает автомобиль по идентификатору.</summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(CarResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<CarResponse>> GetById(Guid id)
     {
         var car = await dbContext.Cars
@@ -68,14 +77,19 @@ public sealed class CarsController : ControllerBase
         return Ok(car);
     }
 
+    /// <summary>Создаёт автомобиль.</summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
+    [ProducesResponseType(typeof(CarResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<CarResponse>> Create(CreateCarRequest request)
     {
         var client = await dbContext.Clients.FindAsync(request.ClientId);
 
         if (client is null)
         {
-            return BadRequest("Клиент не найден.");
+            ModelState.AddModelError(nameof(request.ClientId), "Клиент не найден.");
+            return ValidationProblem(ModelState);
         }
 
         var model = await dbContext.Models
@@ -84,7 +98,8 @@ public sealed class CarsController : ControllerBase
 
         if (model is null)
         {
-            return BadRequest("Модель автомобиля не найдена.");
+            ModelState.AddModelError(nameof(request.ModelId), "Модель автомобиля не найдена.");
+            return ValidationProblem(ModelState);
         }
 
         var car = new Car(
@@ -117,7 +132,13 @@ public sealed class CarsController : ControllerBase
             response);
     }
 
+    /// <summary>Обновляет данные автомобиля.</summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(
         Guid id,
         UpdateCarRequest request)
@@ -133,7 +154,8 @@ public sealed class CarsController : ControllerBase
 
         if (client is null)
         {
-            return BadRequest("Клиент не найден.");
+            ModelState.AddModelError(nameof(request.ClientId), "Клиент не найден.");
+            return ValidationProblem(ModelState);
         }
 
         var model = await dbContext.Models
@@ -142,7 +164,8 @@ public sealed class CarsController : ControllerBase
 
         if (model is null)
         {
-            return BadRequest("Модель автомобиля не найдена.");
+            ModelState.AddModelError(nameof(request.ModelId), "Модель автомобиля не найдена.");
+            return ValidationProblem(ModelState);
         }
 
         car.ChangeClient(client);
@@ -153,7 +176,11 @@ public sealed class CarsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Удаляет автомобиль.</summary>
+    /// <param name="id">Идентификатор автомобиля.</param>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var car = await dbContext.Cars.FindAsync(id);

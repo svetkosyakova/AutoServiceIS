@@ -7,18 +7,23 @@ using AutoServiceIS.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+/// <summary>Операции с записями станций обслуживания.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class ServiceStationsController : ControllerBase
 {
     private readonly AppDbContext dbContext;
 
+    /// <summary>Создаёт контроллер для работы с данными станций обслуживания.</summary>
+    /// <param name="dbContext">Контекст базы данных автосервиса.</param>
     public ServiceStationsController(AppDbContext dbContext)
     {
         this.dbContext = dbContext;
     }
 
+    /// <summary>Возвращает список станций обслуживания.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<ServiceStationResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<ServiceStationResponse>>> GetAll()
     {
         var stations = await dbContext.ServiceStations
@@ -35,7 +40,11 @@ public sealed class ServiceStationsController : ControllerBase
         return Ok(stations);
     }
 
+    /// <summary>Возвращает станцию обслуживания по идентификатору.</summary>
+    /// <param name="id">Идентификатор станции обслуживания.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(ServiceStationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<ServiceStationResponse>> GetById(Guid id)
     {
         var station = await dbContext.ServiceStations
@@ -58,7 +67,11 @@ public sealed class ServiceStationsController : ControllerBase
         return Ok(station);
     }
 
+    /// <summary>Создаёт станцию обслуживания.</summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
+    [ProducesResponseType(typeof(ServiceStationResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<ServiceStationResponse>> Create(
         CreateServiceStationRequest request)
     {
@@ -85,7 +98,13 @@ public sealed class ServiceStationsController : ControllerBase
             response);
     }
 
+    /// <summary>Обновляет данные станции обслуживания.</summary>
+    /// <param name="id">Идентификатор станции обслуживания.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(
         Guid id,
         UpdateServiceStationRequest request)
@@ -107,7 +126,11 @@ public sealed class ServiceStationsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Удаляет станцию обслуживания.</summary>
+    /// <param name="id">Идентификатор станции обслуживания.</param>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var station = await dbContext.ServiceStations.FindAsync(id);

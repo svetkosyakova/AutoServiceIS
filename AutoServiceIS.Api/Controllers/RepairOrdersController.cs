@@ -6,18 +6,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoServiceIS.Api.Controllers;
 
+/// <summary>Операции с записями заказов-нарядов.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class RepairOrdersController : ControllerBase
 {
     private readonly AppDbContext _context;
 
+    /// <summary>Создаёт контроллер для работы с данными заказов-нарядов.</summary>
+    /// <param name="context">Контекст базы данных автосервиса.</param>
     public RepairOrdersController(AppDbContext context)
     {
         _context = context;
     }
 
+    /// <summary>Возвращает список заказов-нарядов.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<RepairOrderResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<RepairOrderResponse>>> GetAll()
     {
         var orders = await _context.RepairOrders
@@ -30,7 +35,11 @@ public sealed class RepairOrdersController : ControllerBase
         return Ok(orders.Select(MapOrder));
     }
 
+    /// <summary>Возвращает заказ-наряд по идентификатору.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(RepairOrderResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<RepairOrderResponse>> GetById(Guid id)
     {
         var order = await _context.RepairOrders
@@ -46,20 +55,30 @@ public sealed class RepairOrdersController : ControllerBase
         return Ok(MapOrder(order));
     }
 
+    /// <summary>Создаёт заказ-наряд.</summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
+    [ProducesResponseType(typeof(RepairOrderResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<RepairOrderResponse>> Create(
         CreateRepairOrderRequest request)
     {
         var car = await _context.Cars.FindAsync(request.CarId);
 
         if (car is null)
-            return BadRequest("Автомобиль не найден.");
+        {
+            ModelState.AddModelError(nameof(request.CarId), "Автомобиль не найден.");
+            return ValidationProblem(ModelState);
+        }
 
         var station = await _context.ServiceStations
             .FindAsync(request.ServiceStationId);
 
         if (station is null)
-            return BadRequest("Станция технического обслуживания не найдена.");
+        {
+            ModelState.AddModelError(nameof(request.ServiceStationId), "Станция технического обслуживания не найдена.");
+            return ValidationProblem(ModelState);
+        }
 
         var order = new RepairOrder(
             request.Name,
@@ -83,7 +102,14 @@ public sealed class RepairOrdersController : ControllerBase
             MapOrder(order));
     }
 
+    /// <summary>Добавляет выполненную работу в заказ-наряд.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost("{id:guid}/works")]
+    [ProducesResponseType(typeof(PerformedWorkResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<ActionResult<PerformedWorkResponse>> AddWork(
         Guid id,
         AddPerformedWorkRequest request)
@@ -93,15 +119,18 @@ public sealed class RepairOrdersController : ControllerBase
             .FirstOrDefaultAsync(order => order.Id == id);
 
         if (order is null)
-            return NotFound("Заказ-наряд не найден.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Заказ-наряд не найден.");
 
         if (order.CompletionDate.HasValue)
-            return Conflict("Нельзя добавлять работы в завершённый заказ.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя добавлять работы в завершённый заказ.");
 
         var work = await _context.Works.FindAsync(request.WorkId);
 
         if (work is null)
-            return BadRequest("Работа не найдена.");
+        {
+            ModelState.AddModelError(nameof(request.WorkId), "Работа не найдена.");
+            return ValidationProblem(ModelState);
+        }
 
         var performedWork = new PerformedWork(
             order,
@@ -121,7 +150,14 @@ public sealed class RepairOrdersController : ControllerBase
         });
     }
 
+    /// <summary>Добавляет использованную запчасть в заказ-наряд.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost("{id:guid}/parts")]
+    [ProducesResponseType(typeof(UsedPartResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<ActionResult<UsedPartResponse>> AddPart(
         Guid id,
         AddUsedPartRequest request)
@@ -131,15 +167,18 @@ public sealed class RepairOrdersController : ControllerBase
             .FirstOrDefaultAsync(order => order.Id == id);
 
         if (order is null)
-            return NotFound("Заказ-наряд не найден.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Заказ-наряд не найден.");
 
         if (order.CompletionDate.HasValue)
-            return Conflict("Нельзя добавлять запчасти в завершённый заказ.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя добавлять запчасти в завершённый заказ.");
 
         var part = await _context.Parts.FindAsync(request.PartId);
 
         if (part is null)
-            return BadRequest("Запчасть не найдена.");
+        {
+            ModelState.AddModelError(nameof(request.PartId), "Запчасть не найдена.");
+            return ValidationProblem(ModelState);
+        }
 
         var usedPart = new UsedPart(
             order,
@@ -152,7 +191,15 @@ public sealed class RepairOrdersController : ControllerBase
         return Ok(MapUsedPart(usedPart));
     }
 
+    /// <summary>Изменяет количество использованной запчасти.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
+    /// <param name="usedPartId">Идентификатор позиции запчасти.</param>
+    /// <param name="quantity">Новое количество запчастей.</param>
     [HttpPut("{id:guid}/parts/{usedPartId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> UpdatePartQuantity(
         Guid id,
         Guid usedPartId,
@@ -162,10 +209,10 @@ public sealed class RepairOrdersController : ControllerBase
             .FirstOrDefaultAsync(order => order.Id == id);
 
         if (order is null)
-            return NotFound("Заказ-наряд не найден.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Заказ-наряд не найден.");
 
         if (order.CompletionDate.HasValue)
-            return Conflict("Нельзя изменять завершённый заказ.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя изменять завершённый заказ.");
 
         var usedPart = await _context.UsedParts
             .FirstOrDefaultAsync(part =>
@@ -173,10 +220,13 @@ public sealed class RepairOrdersController : ControllerBase
                 part.RepairOrder.Id == id);
 
         if (usedPart is null)
-            return NotFound("Использованная запчасть не найдена.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Использованная запчасть не найдена.");
 
         if (quantity <= 0)
-            return BadRequest("Количество должно быть больше нуля.");
+        {
+            ModelState.AddModelError(nameof(quantity), "Количество должно быть больше нуля.");
+            return ValidationProblem(ModelState);
+        }
 
         usedPart.UpdateQuantity(quantity);
 
@@ -185,7 +235,15 @@ public sealed class RepairOrdersController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Записывает результат выполненной работы.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
+    /// <param name="performedWorkId">Идентификатор выполненной работы.</param>
+    /// <param name="result">Описание результата работы.</param>
     [HttpPut("{id:guid}/works/{performedWorkId:guid}/result")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> RecordWorkResult(
         Guid id,
         Guid performedWorkId,
@@ -195,10 +253,10 @@ public sealed class RepairOrdersController : ControllerBase
             .FirstOrDefaultAsync(order => order.Id == id);
 
         if (order is null)
-            return NotFound("Заказ-наряд не найден.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Заказ-наряд не найден.");
 
         if (order.CompletionDate.HasValue)
-            return Conflict("Нельзя изменять завершённый заказ.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя изменять завершённый заказ.");
 
         var performedWork = await _context.PerformedWorks
             .FirstOrDefaultAsync(work =>
@@ -206,10 +264,13 @@ public sealed class RepairOrdersController : ControllerBase
                 work.RepairOrder.Id == id);
 
         if (performedWork is null)
-            return NotFound("Выполненная работа не найдена.");
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "Выполненная работа не найдена.");
 
         if (string.IsNullOrWhiteSpace(result))
-            return BadRequest("Необходимо указать результат работы.");
+        {
+            ModelState.AddModelError(nameof(result), "Необходимо указать результат работы.");
+            return ValidationProblem(ModelState);
+        }
 
         performedWork.RecordResult(result);
 
@@ -218,7 +279,11 @@ public sealed class RepairOrdersController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Закрывает заказ-наряд.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
     [HttpPost("{id:guid}/close")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> CloseOrder(Guid id)
     {
         var order = await _context.RepairOrders.FindAsync(id);
@@ -233,7 +298,12 @@ public sealed class RepairOrdersController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Удаляет заказ-наряд.</summary>
+    /// <param name="id">Идентификатор заказа-наряда.</param>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var order = await _context.RepairOrders
@@ -247,8 +317,7 @@ public sealed class RepairOrdersController : ControllerBase
         if (order.PerformedWorks.Count > 0 ||
             order.UsedParts.Count > 0)
         {
-            return Conflict(
-                "Нельзя удалить заказ-наряд, содержащий работы или запчасти.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя удалить заказ-наряд, содержащий работы или запчасти.");
         }
 
         _context.RepairOrders.Remove(order);

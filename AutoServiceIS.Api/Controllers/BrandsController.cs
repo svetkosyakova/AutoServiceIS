@@ -7,18 +7,23 @@ using AutoServiceIS.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+/// <summary>Операции со справочником марок.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class BrandsController : ControllerBase
 {
     private readonly AppDbContext dbContext;
 
+    /// <summary>Создаёт контроллер для работы с данными марок.</summary>
+    /// <param name="dbContext">Контекст базы данных автосервиса.</param>
     public BrandsController(AppDbContext dbContext)
     {
         this.dbContext = dbContext;
     }
 
+    /// <summary>Возвращает список марок.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<BrandResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<BrandResponse>>> GetAll()
     {
         var brands = await dbContext.Brands
@@ -34,7 +39,11 @@ public sealed class BrandsController : ControllerBase
         return Ok(brands);
     }
 
+    /// <summary>Возвращает марку по идентификатору.</summary>
+    /// <param name="id">Идентификатор марки.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(BrandResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<BrandResponse>> GetById(Guid id)
     {
         var brand = await dbContext.Brands
@@ -56,7 +65,11 @@ public sealed class BrandsController : ControllerBase
         return Ok(brand);
     }
 
+    /// <summary>Создаёт марку.</summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
+    [ProducesResponseType(typeof(BrandResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<BrandResponse>> Create(
         CreateBrandRequest request)
     {
@@ -79,7 +92,13 @@ public sealed class BrandsController : ControllerBase
             response);
     }
 
+    /// <summary>Обновляет данные марки.</summary>
+    /// <param name="id">Идентификатор марки.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(
         Guid id,
         UpdateBrandRequest request)
@@ -98,7 +117,12 @@ public sealed class BrandsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Удаляет марку.</summary>
+    /// <param name="id">Идентификатор марки.</param>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var brand = await dbContext.Brands
@@ -112,7 +136,7 @@ public sealed class BrandsController : ControllerBase
 
         if (brand.Models.Count > 0)
         {
-            return Conflict("Нельзя удалить марку, пока у неё есть модели автомобилей.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя удалить марку, пока у неё есть модели автомобилей.");
         }
 
         dbContext.Brands.Remove(brand);

@@ -6,18 +6,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoServiceIS.Api.Controllers;
 
+/// <summary>Операции со справочником запчастей.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public sealed class PartsController : ControllerBase
 {
     private readonly AppDbContext _context;
 
+    /// <summary>Создаёт контроллер для работы с данными запчастей.</summary>
+    /// <param name="context">Контекст базы данных автосервиса.</param>
     public PartsController(AppDbContext context)
     {
         _context = context;
     }
 
+    /// <summary>Возвращает список запчастей.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<PartResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<PartResponse>>> GetAll()
     {
         var parts = await _context.Parts
@@ -34,7 +39,11 @@ public sealed class PartsController : ControllerBase
         return Ok(parts);
     }
 
+    /// <summary>Возвращает запчасть по идентификатору.</summary>
+    /// <param name="id">Идентификатор запчасти.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(PartResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<PartResponse>> GetById(Guid id)
     {
         var part = await _context.Parts
@@ -55,7 +64,11 @@ public sealed class PartsController : ControllerBase
         return Ok(part);
     }
 
+    /// <summary>Создаёт запчасть.</summary>
+    /// <param name="request">Данные запроса.</param>
     [HttpPost]
+    [ProducesResponseType(typeof(PartResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<PartResponse>> Create(
         CreatePartRequest request)
     {
@@ -81,7 +94,13 @@ public sealed class PartsController : ControllerBase
             response);
     }
 
+    /// <summary>Обновляет данные запчасти.</summary>
+    /// <param name="id">Идентификатор запчасти.</param>
+    /// <param name="request">Данные запроса.</param>
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Update(
         Guid id,
         UpdatePartRequest request)
@@ -99,7 +118,12 @@ public sealed class PartsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Удаляет запчасть.</summary>
+    /// <param name="id">Идентификатор запчасти.</param>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var part = await _context.Parts
@@ -110,8 +134,7 @@ public sealed class PartsController : ControllerBase
             return NotFound();
 
         if (part.UsedParts.Count > 0)
-            return Conflict(
-                "Нельзя удалить запчасть, которая используется в заказах на ремонт.");
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Нельзя удалить запчасть, которая используется в заказах на ремонт.");
 
         _context.Parts.Remove(part);
         await _context.SaveChangesAsync();

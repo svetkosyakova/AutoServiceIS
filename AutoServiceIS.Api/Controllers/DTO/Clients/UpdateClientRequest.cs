@@ -28,4 +28,3 @@ public sealed class UpdateClientRequest
     [EmailAddress(ErrorMessage = "Некорректный адрес электронной почты.")]
     public string? Email { get; init; }
 }
-
