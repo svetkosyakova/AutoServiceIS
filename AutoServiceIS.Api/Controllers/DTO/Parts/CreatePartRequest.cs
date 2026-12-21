@@ -12,6 +12,6 @@ public sealed class CreatePartRequest
     [MaxLength(50)]
     public string Article { get; init; } = string.Empty;
 
-    [Range(typeof(decimal), "0", "999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal Price { get; init; }
 }

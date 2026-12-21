@@ -9,6 +9,6 @@ public sealed class AddUsedPartRequest
     [Range(1, 100000)]
     public int Quantity { get; init; }
 
-    [Range(typeof(decimal), "0", "999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal PriceAtUsage { get; init; }
 }

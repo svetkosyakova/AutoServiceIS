@@ -1,7 +1,10 @@
+// <copyright file="Model.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет модель автомобиля.
@@ -9,23 +12,28 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Model : NamedEntity<Model>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
+    /// Инициализирует новый экземпляр класса <see cref="Model"/>.
     /// </summary>
-    private Model()
-    {
-        Brand = null!;
-    }
-
-    /// <summary>
-    /// Инициализирует новую модель автомобиля.
-    /// </summary>
+    /// <param name="name">Название модели.</param>
+    /// <param name="brand">Марка автомобиля.</param>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public Model(string name, Brand brand)
         : base(name)
     {
         ArgumentNullException.ThrowIfNull(brand);
 
-        Brand = brand;
+        this.Brand = brand;
         brand.Models.Add(this);
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="Model"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Model()
+    {
+        this.Brand = null!;
     }
 
     /// <summary>
@@ -36,32 +44,36 @@ public sealed class Model : NamedEntity<Model>
     /// <summary>
     /// Автомобили этой модели.
     /// </summary>
-    public ISet<Car> Cars { get; private set; } = new HashSet<Car>();
-
-    /// <summary>
-    /// Изменяет название модели.
-    /// </summary>
-    public void Rename(string name)
-    {
-        Name = name;
-    }
+    public ISet<Car> Cars { get; private set; } = new HashSet<Car>(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Изменяет марку автомобиля.
     /// </summary>
+    /// <param name="brand">Марка автомобиля.</param>
+    /// <returns>Признак изменения связи.</returns>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
     public bool AddBrand(Brand brand)
     {
         ArgumentNullException.ThrowIfNull(brand);
 
-        if (ReferenceEquals(Brand, brand))
+        if (ReferenceEquals(this.Brand, brand))
         {
             return false;
         }
 
-        Brand.Models.Remove(this);
-        Brand = brand;
+        this.Brand.Models.Remove(this);
+        this.Brand = brand;
         brand.Models.Add(this);
 
         return true;
+    }
+
+    /// <summary>
+    /// Изменяет название модели.
+    /// </summary>
+    /// <param name="name">Новое название.</param>
+    public void Rename(string name)
+    {
+        this.Name = name;
     }
 }

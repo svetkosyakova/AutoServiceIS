@@ -1,7 +1,10 @@
+// <copyright file="Car.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет автомобиль клиента автосервиса.
@@ -9,15 +12,17 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Car : NamedEntity<Car>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
+    /// Инициализирует новый экземпляр класса <see cref="Car"/>.
+    /// Создаёт автомобиль и связывает его с владельцем и моделью.
     /// </summary>
-    private Car()
-    {
-        LicensePlate = null!;
-        Client = null!;
-        Model = null!;
-    }
-
+    /// <param name="vin">VIN автомобиля.</param>
+    /// <param name="licensePlate">Регистрационный номер.</param>
+    /// <param name="productionYear">Год выпуска.</param>
+    /// <param name="client">Владелец автомобиля.</param>
+    /// <param name="model">Модель автомобиля.</param>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Числовое значение выходит за допустимый диапазон.</exception>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public Car(
         string vin,
         string licensePlate,
@@ -34,14 +39,25 @@ public sealed class Car : NamedEntity<Car>
             productionYear,
             DateTime.Now.Year);
 
-        LicensePlate = licensePlate.Trim();
-        ProductionYear = productionYear;
+        this.LicensePlate = licensePlate.Trim();
+        this.ProductionYear = productionYear;
 
-        Client = client;
-        Model = model;
+        this.Client = client;
+        this.Model = model;
 
         client.Cars.Add(this);
         model.Cars.Add(this);
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="Car"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Car()
+    {
+        this.LicensePlate = null!;
+        this.Client = null!;
+        this.Model = null!;
     }
 
     /// <summary>
@@ -68,11 +84,15 @@ public sealed class Car : NamedEntity<Car>
     /// Заказы на обслуживание автомобиля.
     /// </summary>
     public ISet<RepairOrder> RepairOrders { get; private set; }
-        = new HashSet<RepairOrder>();
+        = new HashSet<RepairOrder>(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Добавляет заказ на обслуживание автомобиля.
     /// </summary>
+    /// <param name="order">Заказ-наряд.</param>
+    /// <returns>Признак изменения связи.</returns>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
+    /// <exception cref="ArgumentException">Заказ относится к другому автомобилю.</exception>
     public bool AddRepairOrder(RepairOrder order)
     {
         ArgumentNullException.ThrowIfNull(order);
@@ -84,23 +104,26 @@ public sealed class Car : NamedEntity<Car>
                 nameof(order));
         }
 
-        return RepairOrders.Add(order);
+        return this.RepairOrders.Add(order);
     }
 
     /// <summary>
     /// Изменяет владельца автомобиля.
     /// </summary>
+    /// <param name="client">Владелец автомобиля.</param>
+    /// <returns>Признак изменения связи.</returns>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
     public bool ChangeClient(Client client)
     {
         ArgumentNullException.ThrowIfNull(client);
 
-        if (ReferenceEquals(Client, client))
+        if (ReferenceEquals(this.Client, client))
         {
             return false;
         }
 
-        Client.Cars.Remove(this);
-        Client = client;
+        this.Client.Cars.Remove(this);
+        this.Client = client;
         client.Cars.Add(this);
 
         return true;
@@ -109,17 +132,20 @@ public sealed class Car : NamedEntity<Car>
     /// <summary>
     /// Изменяет модель автомобиля.
     /// </summary>
+    /// <param name="model">Модель автомобиля.</param>
+    /// <returns>Признак изменения связи.</returns>
+    /// <exception cref="ArgumentNullException">Обязательная ссылка отсутствует.</exception>
     public bool ChangeModel(Model model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
-        if (ReferenceEquals(Model, model))
+        if (ReferenceEquals(this.Model, model))
         {
             return false;
         }
 
-        Model.Cars.Remove(this);
-        Model = model;
+        this.Model.Cars.Remove(this);
+        this.Model = model;
         model.Cars.Add(this);
 
         return true;

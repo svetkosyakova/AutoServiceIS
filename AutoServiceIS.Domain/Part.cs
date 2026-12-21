@@ -1,7 +1,10 @@
+// <copyright file="Part.cs" company="AutoServiceIS">
+// Copyright (c) AutoServiceIS. All rights reserved.
+// </copyright>
 
 namespace AutoServiceIS.Domain;
 
-using AutoServiceIS.Domain.Abstract;
+using AutoServiceIS.Domain.Abstractions;
 
 /// <summary>
 /// Представляет запчасть, используемую в автосервисе.
@@ -9,24 +12,30 @@ using AutoServiceIS.Domain.Abstract;
 public sealed class Part : NamedEntity<Part>
 {
     /// <summary>
-    /// Конструктор для Entity Framework Core.
+    /// Инициализирует новый экземпляр класса <see cref="Part"/>.
     /// </summary>
-    private Part()
-    {
-        Article = null!;
-    }
-
-    /// <summary>
-    /// Инициализирует новую запчасть.
-    /// </summary>
+    /// <param name="name">Название запчасти.</param>
+    /// <param name="article">Артикул запчасти.</param>
+    /// <param name="price">Цена запчасти.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Числовое значение выходит за допустимый диапазон.</exception>
+    /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
     public Part(string name, string article, decimal price)
         : base(name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(article);
         ArgumentOutOfRangeException.ThrowIfNegative(price);
 
-        Article = article.Trim();
-        Price = price;
+        this.Article = article.Trim();
+        this.Price = price;
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="Part"/>.
+    /// Конструктор для Entity Framework Core.
+    /// </summary>
+    private Part()
+    {
+        this.Article = null!;
     }
 
     /// <summary>
@@ -43,22 +52,24 @@ public sealed class Part : NamedEntity<Part>
     /// Использование этой запчасти в заказ-нарядах.
     /// </summary>
     public ISet<UsedPart> UsedParts { get; private set; }
-        = new HashSet<UsedPart>();
+        = new HashSet<UsedPart>(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// Изменяет название запчасти.
     /// </summary>
+    /// <param name="name">Новое название.</param>
     public void Rename(string name)
     {
-        Name = name;
+        this.Name = name;
     }
 
     /// <summary>
     /// Изменяет цену запчасти.
     /// </summary>
+    /// <param name="price">Новая цена.</param>
     public void ChangePrice(decimal price)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(price);
-        Price = price;
+        this.Price = price;
     }
 }

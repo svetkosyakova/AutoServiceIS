@@ -9,6 +9,6 @@ public sealed class UpdateWorkRequest
     [MaxLength(100)]
     public string Name { get; init; } = string.Empty;
 
-    [Range(typeof(decimal), "0", "999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal BaseCost { get; init; }
 }
