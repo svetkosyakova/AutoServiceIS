@@ -2,9 +2,7 @@ name: .NET
 
 on:
   push:
-    branches: [ "master" ]
   pull_request:
-    branches: [ "master" ]
 
 jobs:
   build:
@@ -21,10 +19,10 @@ jobs:
         dotnet-version: 10.0.x
 
     - name: Restore
-      run: dotnet restore AutoServiceIS.Api/AutoServiceIS.Api.csproj
+      run: dotnet restore AutoServiceIS.slnx
 
     - name: Build
-      run: dotnet build AutoServiceIS.Api/AutoServiceIS.Api.csproj --configuration Release --no-restore
+      run: dotnet build AutoServiceIS.slnx --configuration Release --no-restore
 
     - name: Test
-      run: dotnet test AutoServiceIS.Api/AutoServiceIS.Api.csproj --configuration Release --no-build
+      run: dotnet test AutoServiceIS.slnx --configuration Release --no-build -- RunConfiguration.TreatNoTestsAsError=true
