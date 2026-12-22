@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="tests/AutoServiceIS.Domain.Tests/AutoServiceIS.Domain.Tests.csproj" />
+  </Folder>
   <Project Path="AutoServiceIS.Api/AutoServiceIS.Api.csproj" />
   <Project Path="AutoServiceIS.Domain/AutoServiceIS.Domain.csproj" />
   <Project Path="AutoServiceIS.Infrastructure/AutoServiceIS.Infrastructure.csproj" />
