@@ -18,7 +18,7 @@ public sealed class Client : NamedEntity<Client>
     /// <param name="phone">Номер телефона.</param>
     /// <param name="email">Электронная почта.</param>
     /// <exception cref="ArgumentException">Обязательное строковое значение пусто или состоит из пробелов.</exception>
-    public Client(string fullName, string phone, string email)
+    public Client(string fullName, string phone, string? email)
         : base(fullName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(phone);
@@ -50,4 +50,19 @@ public sealed class Client : NamedEntity<Client>
     /// Автомобили клиента.
     /// </summary>
     public ISet<Car> Cars { get; private set; } = new HashSet<Car>(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// Обновляет данные клиента.
+    /// </summary>
+    /// <param name="fullName">Имя клиента.</param>
+    /// <param name="phone">Контактный телефон.</param>
+    /// <param name="email">Электронная почта.</param>
+    public void UpdateDetails(string fullName, string phone, string? email)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+
+        this.Name = fullName;
+        this.Phone = phone.Trim();
+        this.Email = email?.Trim();
+    }
 }

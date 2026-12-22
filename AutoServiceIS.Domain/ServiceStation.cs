@@ -41,10 +41,26 @@ public sealed class ServiceStation : NamedEntity<ServiceStation>
     /// <summary>
     /// Адрес станции технического обслуживания.
     /// </summary>
-    public string Address { get; private init; }
+    public string Address { get; private set; }
 
     /// <summary>
     /// Контактный телефон станции.
     /// </summary>
-    public string Phone { get; private init; }
+    public string Phone { get; private set; }
+
+    /// <summary>
+    /// Изменяет название, адрес и телефон станции.
+    /// </summary>
+    /// <param name="name">Новое название.</param>
+    /// <param name="address">Адрес станции.</param>
+    /// <param name="phone">Контактный телефон.</param>
+    public void UpdateDetails(string name, string address, string phone)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        ArgumentException.ThrowIfNullOrWhiteSpace(phone);
+
+        this.Name = name;
+        this.Address = address.Trim();
+        this.Phone = phone.Trim();
+    }
 }

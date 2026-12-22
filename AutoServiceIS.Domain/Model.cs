@@ -67,4 +67,13 @@ public sealed class Model : NamedEntity<Model>
 
         return true;
     }
+
+    /// <summary>
+    /// Изменяет название модели.
+    /// </summary>
+    /// <param name="name">Новое название.</param>
+    public void Rename(string name)
+    {
+        this.Name = name;
+    }
 }

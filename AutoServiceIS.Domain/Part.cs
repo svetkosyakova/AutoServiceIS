@@ -53,4 +53,23 @@ public sealed class Part : NamedEntity<Part>
     /// </summary>
     public ISet<UsedPart> UsedParts { get; private set; }
         = new HashSet<UsedPart>(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// Изменяет название запчасти.
+    /// </summary>
+    /// <param name="name">Новое название.</param>
+    public void Rename(string name)
+    {
+        this.Name = name;
+    }
+
+    /// <summary>
+    /// Изменяет цену запчасти.
+    /// </summary>
+    /// <param name="price">Новая цена.</param>
+    public void ChangePrice(decimal price)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(price);
+        this.Price = price;
+    }
 }

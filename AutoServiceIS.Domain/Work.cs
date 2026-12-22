@@ -53,4 +53,23 @@ public sealed class Work : NamedEntity<Work>
     /// </summary>
     public ISet<PerformedWork> PerformedWorks { get; private set; }
         = new HashSet<PerformedWork>(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// Изменяет название работы.
+    /// </summary>
+    /// <param name="name">Новое название.</param>
+    public void Rename(string name)
+    {
+        this.Name = name;
+    }
+
+    /// <summary>
+    /// Изменяет базовую стоимость работы.
+    /// </summary>
+    /// <param name="baseCost">Базовая стоимость.</param>
+    public void ChangeBaseCost(decimal baseCost)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(baseCost);
+        this.BaseCost = baseCost;
+    }
 }
